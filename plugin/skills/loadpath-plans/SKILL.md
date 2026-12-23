@@ -1,6 +1,6 @@
 ---
 name: loadpath-plans
-description: Build a strength training workout or program and hand back a link that opens it in Loadpath, the iPhone strength training app. Use when someone asks for a gym workout, training plan, routine or program (5/3/1, GZCLP, PPL, upper/lower, full body, a beginner plan, a variant of a named program) and mentions Loadpath, or wants it in an app, as a link, or ready to log.
+description: Use when the person names Loadpath (the iPhone strength training app) and asks for a workout, routine or program for it (5/3/1, GZCLP, PPL, upper/lower, full body, a beginner plan). Do not use when Loadpath hasn't been named, even if they ask for a plan in an app, as a link or ready to log.
 ---
 
 # Loadpath plans
@@ -20,7 +20,7 @@ general strength, and say what you assumed.
 
 Read `reference/format.md` for the format and `reference/lifts.md` for the lifts.
 
-- Use lift names **exactly** as in `reference/lifts.md`, with their `id`. Pick a listed
+- Use lift names **exactly** as in `reference/lifts.md`. Pick a listed
   lift whenever one fits; an unlisted name makes the lifter match it by hand.
 - Match a lift's kind: sets × reps, seconds (`sets` + `seconds`) or minutes/km. A lift
   is logged the way its Kind says, so write a hold (Plank, Side Plank, Dead Hang, Wall
@@ -73,14 +73,15 @@ Loadpath refuses the whole plan over one value it can't build. Check against
 
 ## 4. Build the link
 
-Run this with the plan, as format.md describes:
+Run this with the plan. It makes format.md's uncompressed `#j=` link, not the compressed
+`#z=` one: a compressed link often breaks when it is copied into a reply.
 
 ```python
-import base64, json, zlib
+import base64, json
 raw = json.dumps(plan, separators=(",", ":")).encode()
-c = zlib.compressobj(9, zlib.DEFLATED, -15)
-link = "https://getloadpath.com/import#z=" + base64.urlsafe_b64encode(c.compress(raw) + c.flush()).decode().rstrip("=")
-print(len(link), link)
+link = "https://getloadpath.com/import#j=" + base64.urlsafe_b64encode(raw).decode().rstrip("=")
+print("characters:", len(link))
+print(link)
 ```
 
 A link over 4,000 characters is too long: give the JSON instead (below).
@@ -89,12 +90,12 @@ A link over 4,000 characters is too long: give the JSON instead (below).
 
 1. The plan in plain words: each workout's lifts with sets × reps, and how it progresses.
    Keep it short.
-2. The link, on its own line, as `[Open in Loadpath](<link>)`. It opens the app on an
-   iPhone with Loadpath; elsewhere it opens a page that shows the plan and how to get the app.
-3. If they don't have Loadpath: it's free on the App Store,
-   https://apps.apple.com/app/apple-store/id6764851498?pt=1053933&ct=claude-skill&mt=8
+2. The link, on its own line, as a Markdown link with the text Open in Loadpath. It opens the app on an
+   iPhone with Loadpath; elsewhere it opens a page that shows the plan. Copy it from the
+   code's output exactly, every character.
+3. Only if they ask how to get Loadpath: https://apps.apple.com/app/id6764851498
 
 **If you can't run code**, or the link is too long: give the plan's JSON in a code block
 and tell the lifter to copy it, then in Loadpath tap Train → + → Import from Text.
-Never write a link by hand; it holds compressed data you can't produce reliably without
+Never write a link by hand; it holds encoded data you can't produce reliably without
 running code.

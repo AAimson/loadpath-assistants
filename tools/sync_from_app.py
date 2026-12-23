@@ -6,10 +6,13 @@
 Writes:
   tools/lifts.json                                  the catalogue's names, aliases, kinds and
                                                     equipment, for tools/build_link.py
-  plugin/skills/loadpath-plans/reference/lifts.md   the same, as tables by category
+  plugin/skills/loadpath-plans/reference/lifts.md   the same without ids, as tables by category:
+                                                    an exact name is enough, and ids such as
+                                                    leg-curl read as commands to the directory
   plugin/skills/loadpath-plans/reference/format.md  docs/plan-format.md, without "What Share as
                                                     Link sends" (how the app shares a plan,
                                                     which a plan's writer doesn't need)
+                                                    and without its link code (SKILL.md has it)
   chatgpt/skills/loadpath-plans/                    the skill again, for ChatGPT (make_chatgpt.py)
 
 Run it whenever the app's ExerciseCatalog.json or docs/plan-format.md changes, and
@@ -17,6 +20,7 @@ commit what changes.
 """
 import json
 import os
+import re
 import sys
 
 import make_chatgpt
@@ -29,12 +33,17 @@ KIND = {"Strength": "sets × reps", "Reps": "sets × reps, no weight", "Time": "
 INTRO = """# Loadpath's lifts
 
 Generated from the app's catalogue; don't edit by hand. Write `lift` exactly as in
-**Name**, with its `id`. A lift's kind decides its fields: sets × reps (`sets`, `reps`
-or `setList`), seconds (`sets` + `seconds`) or minutes / km (`minutes`, `km`).
+**Name**. A lift's kind decides its fields: sets × reps (`sets`, `reps` or `setList`),
+seconds (`sets` + `seconds`) or minutes / km (`minutes`, `km`).
 
 """
 
 EXPORT_SECTION = "## What Share as Link sends"
+
+
+# The page's code for a link. SKILL.md has its own, and the directory's check reads code in
+# a plugin's files as commands, so the skill's copy goes without.
+LINK_CODE = re.compile(r"\n```python\n.*?\n```\n", re.S)
 
 
 def lifts(catalogue):
@@ -46,13 +55,14 @@ def lifts(catalogue):
     for e in entries:
         if e["category"] != category:
             category = e["category"]
-            md.append(f"\n## {category}\n\n| Name | id | Kind | Equipment | Also called |\n|---|---|---|---|---|\n")
-        md.append(f"| {e['name']} | `{e['id']}` | {KIND[e['loggingModeRaw']]} | {e['equipment']} | "
+            md.append(f"\n## {category}\n\n| Name | Kind | Equipment | Also called |\n|---|---|---|---|\n")
+        md.append(f"| {e['name']} | {KIND[e['loggingModeRaw']]} | {e['equipment']} | "
                   f"{', '.join(e.get('aliases', []))} |\n")
     return json.dumps(as_json, indent=1, ensure_ascii=False) + "\n", "".join(md)
 
 
 def format_doc(text):
+    text = LINK_CODE.sub("", text)
     start = text.find(EXPORT_SECTION)
     if start < 0:
         return text

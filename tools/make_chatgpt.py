@@ -4,9 +4,9 @@
     python3 tools/make_chatgpt.py
 
 Writes chatgpt/skills/loadpath-plans/ from plugin/skills/loadpath-plans/, changing only
-what differs for ChatGPT: the App Store link's campaign (ct=chatgpt), and no "free" in
-the reply, since OpenAI's plugin guidelines rule out advertising pricing. Edit the skill
-in plugin/ and run this (sync_from_app.py runs it too); never edit chatgpt/skills/ by hand.
+what differs for ChatGPT: the App Store link carries a campaign (ct=chatgpt), which the
+Claude skill leaves out for its directory. Edit the skill in plugin/ and run this
+(sync_from_app.py runs it too); never edit chatgpt/skills/ by hand.
 """
 import os
 import shutil
@@ -17,8 +17,8 @@ SOURCE = os.path.join(ROOT, "plugin", "skills", "loadpath-plans")
 TARGET = os.path.join(ROOT, "chatgpt", "skills", "loadpath-plans")
 
 CHANGES = [
-    ("ct=claude-skill", "ct=chatgpt"),
-    ("it's free on the App Store,", "it's on the App Store,"),
+    ("https://apps.apple.com/app/id6764851498",
+     "https://apps.apple.com/app/apple-store/id6764851498?pt=1053933&ct=chatgpt&mt=8"),
 ]
 
 

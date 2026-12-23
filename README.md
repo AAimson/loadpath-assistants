@@ -20,7 +20,7 @@ Loadpath 2.7 or later.
   It holds only Markdown, JSON and images: the directory takes scripts only from Verified
   organizations.
 - `chatgpt/`: the ChatGPT plugin (skills only), as OpenAI's plugin portal takes it. Its skill is
-  the Claude one with the App Store link's campaign changed, written by `tools/make_chatgpt.py`;
+  the Claude one with a campaign added to its App Store link, written by `tools/make_chatgpt.py`;
   edit the skill in `plugin/` only. To submit, zip the folder's contents with `plugin.json` at
   the top of the zip, and upload it on the OpenAI Platform's Plugins page:
 
