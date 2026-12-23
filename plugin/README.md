@@ -12,3 +12,26 @@ The link opens the plan as a preview in Loadpath 2.7 or later, and nothing is sa
 you tap Save. Without the app, it opens a page that shows the plan and how to get Loadpath.
 Claude needs code execution to build the link; without it, Claude gives the plan as text
 to paste into Train → + → Import from Text.
+
+## Try it
+
+- "Build me a 3-day full-body beginner plan for Loadpath."
+- "Make a 4-week 5/3/1 program with a deload week, in pounds, for Loadpath."
+- "Give me a 30-minute dumbbell workout I can open in Loadpath."
+
+## Your data
+
+The plugin is instructions only: it has no server and collects nothing. The plan is held in
+the link itself, after the `#`, which a browser never sends, so the plan doesn't reach
+Loadpath's server. If you open the link without the app, the page reads the plan in your
+browser. See the [privacy policy](https://getloadpath.com/privacy).
+
+## If something doesn't work
+
+- **The link opens a web page on your iPhone:** tap Open in Loadpath on that page.
+- **Loadpath can't open the plan:** update to Loadpath 2.7 or later. If it still won't open,
+  ask Claude for the plan's JSON and paste it into Train → + → Import from Text.
+- **Claude gives text instead of a link:** turn on code execution, or paste the text the same way.
+
+For anything else, including a security or privacy concern, email support@getloadpath.com
+or see [Support](https://getloadpath.com/support).

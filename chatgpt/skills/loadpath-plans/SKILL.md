@@ -1,6 +1,6 @@
 ---
 name: loadpath-plans
-description: Build a strength training workout or program and hand back a link that opens it in Loadpath, the iPhone strength training app. Use when someone asks for a gym workout, training plan, routine or program (5/3/1, GZCLP, PPL, upper/lower, full body, a beginner plan, a variant of a named program) and mentions Loadpath, or wants it in an app, as a link, or ready to log.
+description: Build a strength training workout or program and hand back a link that opens it in Loadpath, the iPhone strength training app. Use only when someone mentions Loadpath or has said they use it, and asks for a gym workout, training plan, routine or program (5/3/1, GZCLP, PPL, upper/lower, full body, a beginner plan, a variant of a named program). Not for workout requests that don't involve Loadpath.
 ---
 
 # Loadpath plans
@@ -90,9 +90,8 @@ A link over 4,000 characters is too long: give the JSON instead (below).
 1. The plan in plain words: each workout's lifts with sets × reps, and how it progresses.
    Keep it short.
 2. The link, on its own line, as `[Open in Loadpath](<link>)`. It opens the app on an
-   iPhone with Loadpath; elsewhere it opens a page that shows the plan and how to get the app.
-3. If they don't have Loadpath: it's on the App Store,
-   https://apps.apple.com/app/apple-store/id6764851498?pt=1053933&ct=chatgpt&mt=8
+   iPhone with Loadpath; elsewhere it opens a page that shows the plan.
+3. Only if they ask how to get Loadpath: https://apps.apple.com/app/apple-store/id6764851498?pt=1053933&ct=chatgpt&mt=8
 
 **If you can't run code**, or the link is too long: give the plan's JSON in a code block
 and tell the lifter to copy it, then in Loadpath tap Train → + → Import from Text.

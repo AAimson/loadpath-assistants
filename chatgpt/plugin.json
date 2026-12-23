@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "loadpath",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Build a strength training workout or program and get a link that opens it in Loadpath, the iPhone strength training app.",
   "author": { "name": "Loadpath", "url": "https://getloadpath.com" },
   "homepage": "https://getloadpath.com",
