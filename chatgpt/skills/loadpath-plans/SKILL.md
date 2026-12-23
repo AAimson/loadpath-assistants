@@ -1,6 +1,6 @@
 ---
 name: loadpath-plans
-description: Build a strength training workout or program and hand back a link that opens it in Loadpath, the iPhone strength training app. Use only when someone mentions Loadpath or has said they use it, and asks for a gym workout, training plan, routine or program (5/3/1, GZCLP, PPL, upper/lower, full body, a beginner plan, a variant of a named program). Not for workout requests that don't involve Loadpath.
+description: Use when the person names Loadpath (the iPhone strength training app) and asks for a workout, routine or program for it (5/3/1, GZCLP, PPL, upper/lower, full body, a beginner plan). Do not use when Loadpath hasn't been named, even if they ask for a plan in an app, as a link or ready to log.
 ---
 
 # Loadpath plans
