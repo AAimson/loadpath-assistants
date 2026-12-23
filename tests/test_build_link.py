@@ -332,7 +332,11 @@ class TheSkillsDocs(unittest.TestCase):
         scope = {"plan": plan}
         with contextlib.redirect_stdout(io.StringIO()):
             exec(code, scope)
-        self.assertEqual(scope["link"], build_link.encode(plan)[1])
+        # `j`, the plan uncompressed: Claude miscopies a compressed link into its reply.
+        start = "https://getloadpath.com/import#j="
+        self.assertTrue(scope["link"].startswith(start))
+        payload = scope["link"][len(start):]
+        self.assertEqual(json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))), plan)
 
 
 class TheChatGPTPlugin(unittest.TestCase):

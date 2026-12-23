@@ -11,13 +11,6 @@ it as a preview; nothing is saved until the lifter taps Save.
   Without compression, use `#j=<payload>`: the JSON, base64url with no padding. Keep a
   link under 4,000 characters; give a longer plan as text.
 
-```python
-import base64, json, zlib
-raw = json.dumps(plan, separators=(",", ":")).encode()
-c = zlib.compressobj(9, zlib.DEFLATED, -15)
-link = "https://getloadpath.com/import#z=" + base64.urlsafe_b64encode(c.compress(raw) + c.flush()).decode().rstrip("=")
-```
-
 How a link opens: on an iPhone with Loadpath 2.7 or later, tapping
 `https://getloadpath.com/import#…` opens the plan in the app. Anywhere else it opens a web
 page that shows the plan, with buttons to open it in Loadpath or get the app. Give the
