@@ -326,36 +326,93 @@ class TheSkillsDocs(unittest.TestCase):
             plan = {"loadpath": 1, "unit": "kg", "workouts": [{"name": "A", "lifts": [json.loads(snippet)]}]}
             self.assertEqual(build_link.check(plan)[0], [], snippet)
 
+    def run_code(self, first_line, **scope):
+        """The SKILL.md code block starting with `first_line`, run from the skill's folder."""
+        blocks = re.findall(r"```python\n(.*?)```", self.read("SKILL.md"), re.S)
+        code = next(b for b in blocks if b.startswith(first_line + "\n"))
+        out, back = io.StringIO(), os.getcwd()
+        os.chdir(SKILL)
+        try:
+            with contextlib.redirect_stdout(out):
+                exec(code, scope)
+        finally:
+            os.chdir(back)
+        return scope, out.getvalue()
+
+    def build(self, plan):
+        return self.run_code("import base64, json", plan=plan)
+
+    def read_link(self, link):
+        return self.run_code("import base64, json, zlib", link=link)[0]["plan"]
+
     def test_the_skills_link_code_opens_the_plan(self):
-        code = re.search(r"```python\n(.*?)```", self.read("SKILL.md"), re.S).group(1)
         plan = json.loads(Link.PLAN)
-        scope = {"plan": plan}
-        with contextlib.redirect_stdout(io.StringIO()):
-            exec(code, scope)
+        scope, _ = self.build(plan)
         # `j`, the plan uncompressed: Claude miscopies a compressed link into its reply.
         start = "https://getloadpath.com/import#j="
         self.assertTrue(scope["link"].startswith(start))
         payload = scope["link"][len(start):]
         self.assertEqual(json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))), plan)
 
+    def test_the_skills_link_code_names_lifts_loadpath_wont_match(self):
+        def printed(*lifts):
+            out = self.build({"loadpath": 1, "workouts": [{"name": "A", "lifts": list(lifts)}]})[1]
+            return [line for line in out.splitlines() if line.startswith("CHECK:")]
+        self.assertEqual(printed({"lift": "Bench Press", "sets": 3, "reps": 5},
+                                 {"lift": "Plank", "setList": [{"seconds": 30}, {"seconds": 45}]},
+                                 {"lift": "Run", "km": 5},
+                                 {"lift": "Back Squat", "rule": "stages", "stages": "t1"}), [])
+        self.assertIn("Reverse Fly", printed({"lift": "Reverse Fly", "sets": 3, "reps": 12})[0])
+        self.assertIn("listed as seconds", printed({"lift": "Plank", "sets": 3, "reps": 12})[0])
+
+    def test_the_skills_code_reads_a_link_the_app_shares(self):
+        plan = json.loads(Link.PLAN)
+        shared = run(Link.PLAN).stdout.strip()  # `z`, compressed, as Share as Link writes it
+        self.assertIn("#z=", shared)
+        self.assertEqual(self.read_link(shared), plan)
+        self.assertEqual(self.read_link(shared.replace("#", "/?") + "&utm=x"), plan)
+        self.assertEqual(self.read_link(shared.replace("https://getloadpath.com", "loadpath:/")), plan)
+        self.assertEqual(self.read_link(self.build(plan)[0]["link"]), plan)
+
+    def test_each_skills_reference_files_and_description(self):
+        skills = os.path.dirname(SKILL)
+        for skill in os.listdir(skills):
+            with open(os.path.join(skills, skill, "SKILL.md"), encoding="utf-8") as f:
+                text = f.read()
+            named = set(re.findall(r"`reference/([\w-]+\.md)`", text))
+            self.assertEqual(named, set(os.listdir(os.path.join(skills, skill, "reference"))), skill)
+            self.assertIn(f"\nname: {skill}\n", text)
+            description = re.search(r"^description: (.*)$", text, re.M).group(1)
+            self.assertLessEqual(len(description), 1024)
+            self.assertNotIn(": ", description)  # it is unquoted YAML
+
 
 class TheChatGPTPlugin(unittest.TestCase):
     """chatgpt/ is written by tools/make_chatgpt.py; a skill edited in plugin/ without
     running it leaves ChatGPT on the old skill."""
 
-    def test_its_skill_is_the_claude_skill_for_chatgpt(self):
-        target = os.path.join(CHATGPT, "skills", "loadpath-plans")
-        for folder, _, files in os.walk(SKILL):
-            for name in files:
-                path = os.path.join(folder, name)
-                with open(path, encoding="utf-8") as f:
-                    expected = f.read()
-                if name == "SKILL.md":
-                    expected = make_chatgpt.for_chatgpt(expected)
-                copy = os.path.join(target, os.path.relpath(path, SKILL))
-                with open(copy, encoding="utf-8") as f:
-                    self.assertEqual(f.read(), expected, f"{copy}: run tools/make_chatgpt.py")
-        self.assertIn("ct=chatgpt", open(os.path.join(target, "SKILL.md"), encoding="utf-8").read())
+    def test_its_skills_are_the_claude_skills_for_chatgpt(self):
+        source, target = os.path.join(ROOT, "plugin", "skills"), os.path.join(CHATGPT, "skills")
+
+        def files(root):
+            return {os.path.relpath(os.path.join(folder, name), root)
+                    for folder, _, names in os.walk(root) for name in names}
+
+        def read(root, name):
+            with open(os.path.join(root, name), encoding="utf-8") as f:
+                return f.read()
+
+        self.assertEqual(files(target), files(source))
+        plans = os.path.join("loadpath-plans", "SKILL.md")
+        for name in files(source):
+            expected = read(source, name)
+            if name == plans:
+                expected = make_chatgpt.for_chatgpt(expected)
+            self.assertEqual(read(target, name), expected, f"{name}: run tools/make_chatgpt.py")
+        self.assertIn("ct=chatgpt", read(target, plans))
+        shared = os.path.join("reference", "programming.md")
+        self.assertEqual(read(source, os.path.join("roast-my-program", shared)),
+                         read(source, os.path.join("loadpath-plans", shared)), "run tools/make_chatgpt.py")
 
     def test_its_manifest_fits_the_portal(self):
         with open(os.path.join(CHATGPT, "plugin.json"), encoding="utf-8") as f:

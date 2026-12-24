@@ -723,6 +723,20 @@
   "equipment": "Box"
  },
  {
+  "id": "clean-pull",
+  "name": "Clean Pull",
+  "aliases": [],
+  "kind": "Strength",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "clean-and-jerk",
+  "name": "Clean and Jerk",
+  "aliases": [],
+  "kind": "Strength",
+  "equipment": "Barbell"
+ },
+ {
   "id": "devil-press",
   "name": "Devil Press",
   "aliases": [
@@ -819,6 +833,20 @@
   "aliases": [],
   "kind": "Strength",
   "equipment": "Sandbag"
+ },
+ {
+  "id": "snatch",
+  "name": "Snatch",
+  "aliases": [],
+  "kind": "Strength",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "snatch-pull",
+  "name": "Snatch Pull",
+  "aliases": [],
+  "kind": "Strength",
+  "equipment": "Barbell"
  },
  {
   "id": "squat-clean",
