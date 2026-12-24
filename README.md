@@ -2,7 +2,8 @@
 
 A plugin with one skill, `loadpath-plans`, for Claude and for ChatGPT: ask for a workout or
 a program and get a link that opens it in [Loadpath](https://getloadpath.com), the iPhone
-strength training app. Nothing is saved until you tap Save in the app. Plans open in
+strength training app. It also changes a plan you share from the app, and reviews your
+training from the app's log or CSV export. Nothing is saved until you tap Save in the app. Plans open in
 Loadpath 2.7 or later.
 
 ## Add it
@@ -37,7 +38,10 @@ Loadpath 2.7 or later.
 ## Keep it in step with the app
 
 `reference/format.md` and `reference/lifts.md` in each plugin's skill, and `tools/lifts.json`,
-are copies of what the app defines. After a change to the app's `ExerciseCatalog.json` or
+are copies of what the app defines. `reference/programming.md` and
+`reference/training-data.md` are written here; the second describes the app's
+`AIExportBuilder`, `CSVExport` and `PlateauDetector`, so check it when those change. After a
+change to the app's `ExerciseCatalog.json` or
 `docs/plan-format.md`:
 
 ```bash

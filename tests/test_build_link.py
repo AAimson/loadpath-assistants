@@ -326,17 +326,58 @@ class TheSkillsDocs(unittest.TestCase):
             plan = {"loadpath": 1, "unit": "kg", "workouts": [{"name": "A", "lifts": [json.loads(snippet)]}]}
             self.assertEqual(build_link.check(plan)[0], [], snippet)
 
+    def run_code(self, first_line, **scope):
+        """The SKILL.md code block starting with `first_line`, run from the skill's folder."""
+        blocks = re.findall(r"```python\n(.*?)```", self.read("SKILL.md"), re.S)
+        code = next(b for b in blocks if b.startswith(first_line + "\n"))
+        out, back = io.StringIO(), os.getcwd()
+        os.chdir(SKILL)
+        try:
+            with contextlib.redirect_stdout(out):
+                exec(code, scope)
+        finally:
+            os.chdir(back)
+        return scope, out.getvalue()
+
+    def build(self, plan):
+        return self.run_code("import base64, json", plan=plan)
+
+    def read_link(self, link):
+        return self.run_code("import base64, json, zlib", link=link)[0]["plan"]
+
     def test_the_skills_link_code_opens_the_plan(self):
-        code = re.search(r"```python\n(.*?)```", self.read("SKILL.md"), re.S).group(1)
         plan = json.loads(Link.PLAN)
-        scope = {"plan": plan}
-        with contextlib.redirect_stdout(io.StringIO()):
-            exec(code, scope)
+        scope, _ = self.build(plan)
         # `j`, the plan uncompressed: Claude miscopies a compressed link into its reply.
         start = "https://getloadpath.com/import#j="
         self.assertTrue(scope["link"].startswith(start))
         payload = scope["link"][len(start):]
         self.assertEqual(json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))), plan)
+
+    def test_the_skills_link_code_names_lifts_loadpath_wont_match(self):
+        def printed(*lifts):
+            out = self.build({"loadpath": 1, "workouts": [{"name": "A", "lifts": list(lifts)}]})[1]
+            return [line for line in out.splitlines() if line.startswith("CHECK:")]
+        self.assertEqual(printed({"lift": "Bench Press", "sets": 3, "reps": 5},
+                                 {"lift": "Plank", "setList": [{"seconds": 30}, {"seconds": 45}]},
+                                 {"lift": "Run", "km": 5},
+                                 {"lift": "Back Squat", "rule": "stages", "stages": "t1"}), [])
+        self.assertIn("Reverse Fly", printed({"lift": "Reverse Fly", "sets": 3, "reps": 12})[0])
+        self.assertIn("listed as seconds", printed({"lift": "Plank", "sets": 3, "reps": 12})[0])
+
+    def test_the_skills_code_reads_a_link_the_app_shares(self):
+        plan = json.loads(Link.PLAN)
+        shared = run(Link.PLAN).stdout.strip()  # `z`, compressed, as Share as Link writes it
+        self.assertIn("#z=", shared)
+        self.assertEqual(self.read_link(shared), plan)
+        self.assertEqual(self.read_link(shared.replace("#", "/?") + "&utm=x"), plan)
+        self.assertEqual(self.read_link(shared.replace("https://getloadpath.com", "loadpath:/")), plan)
+        self.assertEqual(self.read_link(self.build(plan)[0]["link"]), plan)
+
+    def test_the_description_fits_a_skill(self):
+        description = re.search(r"^description: (.*)$", self.read("SKILL.md"), re.M).group(1)
+        self.assertLessEqual(len(description), 1024)
+        self.assertNotIn(": ", description)  # it is unquoted YAML
 
 
 class TheChatGPTPlugin(unittest.TestCase):
