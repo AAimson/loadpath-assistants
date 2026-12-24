@@ -1,6 +1,6 @@
 # Loadpath for AI assistants
 
-A plugin with one skill, `loadpath-plans`, for Claude and for ChatGPT: ask for a workout or
+A plugin with two skills for Claude and for ChatGPT, `loadpath-plans` and `roast-my-program`: ask for a workout or
 a program and get a link that opens it in [Loadpath](https://getloadpath.com), the iPhone
 strength training app. It also moves a program you already have
 into Loadpath, tells you what's wrong with it, changes a plan you share from the app, and reviews your
@@ -10,7 +10,7 @@ Loadpath 2.7 or later.
 ## Add it
 
 - **Claude (claude.ai, desktop, mobile):** from the Claude directory, once listed.
-  Until then: zip the `plugin/skills/loadpath-plans` folder and upload it under
+  Until then: zip each folder in `plugin/skills/` and upload both under
   Customize → Skills (code execution must be on).
 - **Claude Code:** `/plugin marketplace add AAimson/loadpath-assistants`, then
   `/plugin install loadpath@loadpath`.
@@ -21,9 +21,9 @@ Loadpath 2.7 or later.
 - `plugin/`: the Claude plugin, as the directory lists it (submit it with plugin path `plugin`).
   It holds only Markdown, JSON and images: the directory takes scripts only from Verified
   organizations.
-- `chatgpt/`: the ChatGPT plugin (skills only), as OpenAI's plugin portal takes it. Its skill is
-  the Claude one with a campaign added to its App Store link, written by `tools/make_chatgpt.py`;
-  edit the skill in `plugin/` only. To submit, zip the folder's contents with `plugin.json` at
+- `chatgpt/`: the ChatGPT plugin (skills only), as OpenAI's plugin portal takes it. Its skills are
+  the Claude ones with a campaign added to the App Store link, written by `tools/make_chatgpt.py`;
+  edit the skills in `plugin/` only. To submit, zip the folder's contents with `plugin.json` at
   the top of the zip, and upload it on the OpenAI Platform's Plugins page:
 
   ```bash
@@ -51,7 +51,10 @@ python3 tools/sync_from_app.py ../fitness-app
 python3 -m unittest discover tests
 ```
 
-After editing the skill itself, run `python3 tools/make_chatgpt.py`.
+`roast-my-program` runs without Loadpath being named; `loadpath-plans` runs only once it has
+come up. Its copy of `programming.md` is generated too: edit the one in `loadpath-plans`.
+
+After editing a skill, run `python3 tools/make_chatgpt.py`.
 
 The tests mirror the fixtures in the app's `PlanDocumentTests.swift`; when those change,
 change `tests/test_build_link.py` to match.

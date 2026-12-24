@@ -1,6 +1,6 @@
 ---
 name: loadpath-plans
-description: Use when the person names Loadpath (the iPhone strength training app) and asks for a workout, routine or program for it (5/3/1, GZCLP, PPL, upper/lower, full body, a beginner plan), asks to move a program they already have into it (a screenshot, text, a spreadsheet, a Strong or Hevy export), to review or roast one for it, to change a plan they have in it, or how their training in it is going; or when they share a getloadpath.com/import link, a Loadpath training log or a Loadpath CSV. Do not use when none of these names Loadpath, even if they ask for a plan in an app, as a link or ready to log.
+description: Use when the person names Loadpath (the iPhone strength training app), or has said earlier in the conversation that they use it, and asks for a workout, routine or program for it (5/3/1, GZCLP, PPL, upper/lower, full body, a beginner plan), asks to move a program they already have into it (a screenshot, text, a spreadsheet, a Strong or Hevy export), to change a plan they have in it, or how their training in it is going; or when they share a getloadpath.com/import link, a Loadpath training log or a Loadpath CSV. Do not use when Loadpath hasn't come up, even if they ask for a plan in an app, as a link or ready to log.
 ---
 
 # Loadpath plans
@@ -9,8 +9,9 @@ Loadpath opens a plan from a link as a preview; nothing is saved until the lifte
 Save. Four jobs:
 
 - **A new plan:** steps 1 to 5.
-- **A program from somewhere else**, to move into Loadpath or to review ("roast my
-  program"): read `reference/their-program.md`, then steps 2 to 5.
+- **A program from somewhere else**, to move into Loadpath: read
+  `reference/their-program.md`, then steps 2 to 5. To have it reviewed or roasted, use the
+  roast-my-program skill, then come back here for the link.
 - **A change to a plan they have in Loadpath:** "Change a plan" below, then steps 3 to 5.
 - **How their training is going:** read `reference/training-data.md` and answer from their
   log or CSV. If they then want a plan, write it from what the data shows: their lifts,

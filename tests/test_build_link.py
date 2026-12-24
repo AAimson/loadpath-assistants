@@ -374,33 +374,45 @@ class TheSkillsDocs(unittest.TestCase):
         self.assertEqual(self.read_link(shared.replace("https://getloadpath.com", "loadpath:/")), plan)
         self.assertEqual(self.read_link(self.build(plan)[0]["link"]), plan)
 
-    def test_every_reference_file_is_there_and_used(self):
-        named = set(re.findall(r"`reference/([\w-]+\.md)`", self.read("SKILL.md")))
-        self.assertEqual(named, set(os.listdir(os.path.join(SKILL, "reference"))))
-
-    def test_the_description_fits_a_skill(self):
-        description = re.search(r"^description: (.*)$", self.read("SKILL.md"), re.M).group(1)
-        self.assertLessEqual(len(description), 1024)
-        self.assertNotIn(": ", description)  # it is unquoted YAML
+    def test_each_skills_reference_files_and_description(self):
+        skills = os.path.dirname(SKILL)
+        for skill in os.listdir(skills):
+            with open(os.path.join(skills, skill, "SKILL.md"), encoding="utf-8") as f:
+                text = f.read()
+            named = set(re.findall(r"`reference/([\w-]+\.md)`", text))
+            self.assertEqual(named, set(os.listdir(os.path.join(skills, skill, "reference"))), skill)
+            self.assertIn(f"\nname: {skill}\n", text)
+            description = re.search(r"^description: (.*)$", text, re.M).group(1)
+            self.assertLessEqual(len(description), 1024)
+            self.assertNotIn(": ", description)  # it is unquoted YAML
 
 
 class TheChatGPTPlugin(unittest.TestCase):
     """chatgpt/ is written by tools/make_chatgpt.py; a skill edited in plugin/ without
     running it leaves ChatGPT on the old skill."""
 
-    def test_its_skill_is_the_claude_skill_for_chatgpt(self):
-        target = os.path.join(CHATGPT, "skills", "loadpath-plans")
-        for folder, _, files in os.walk(SKILL):
-            for name in files:
-                path = os.path.join(folder, name)
-                with open(path, encoding="utf-8") as f:
-                    expected = f.read()
-                if name == "SKILL.md":
-                    expected = make_chatgpt.for_chatgpt(expected)
-                copy = os.path.join(target, os.path.relpath(path, SKILL))
-                with open(copy, encoding="utf-8") as f:
-                    self.assertEqual(f.read(), expected, f"{copy}: run tools/make_chatgpt.py")
-        self.assertIn("ct=chatgpt", open(os.path.join(target, "SKILL.md"), encoding="utf-8").read())
+    def test_its_skills_are_the_claude_skills_for_chatgpt(self):
+        source, target = os.path.join(ROOT, "plugin", "skills"), os.path.join(CHATGPT, "skills")
+
+        def files(root):
+            return {os.path.relpath(os.path.join(folder, name), root)
+                    for folder, _, names in os.walk(root) for name in names}
+
+        def read(root, name):
+            with open(os.path.join(root, name), encoding="utf-8") as f:
+                return f.read()
+
+        self.assertEqual(files(target), files(source))
+        plans = os.path.join("loadpath-plans", "SKILL.md")
+        for name in files(source):
+            expected = read(source, name)
+            if name == plans:
+                expected = make_chatgpt.for_chatgpt(expected)
+            self.assertEqual(read(target, name), expected, f"{name}: run tools/make_chatgpt.py")
+        self.assertIn("ct=chatgpt", read(target, plans))
+        shared = os.path.join("reference", "programming.md")
+        self.assertEqual(read(source, os.path.join("roast-my-program", shared)),
+                         read(source, os.path.join("loadpath-plans", shared)), "run tools/make_chatgpt.py")
 
     def test_its_manifest_fits_the_portal(self):
         with open(os.path.join(CHATGPT, "plugin.json"), encoding="utf-8") as f:

@@ -25,7 +25,7 @@ to paste into Train → + → Import from Text.
 - "Make a 4-week 5/3/1 program with a deload week, in pounds, for Loadpath."
 - "Give me a 30-minute dumbbell workout I can open in Loadpath."
 - "Here's a screenshot of my program. Put it in Loadpath."
-- "Roast my program, then give me a better version for Loadpath."
+- "Roast my lifting program." (This works for any program, in Loadpath or not.)
 - "Here's my Loadpath program's link. Swap back squats for leg press." (Share as Link on the
   program or workout in the app.)
 - "Here's my Loadpath log. What has stalled, and what should I change?" (Settings → Data →
