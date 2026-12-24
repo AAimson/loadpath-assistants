@@ -78,7 +78,6 @@ A lift:
 | `seconds` | A timed exercise: seconds per set, with `sets` (1–20; absent is 1). |
 | `minutes`, `km` | A cardio exercise. |
 | `kcal` | A cardio lift's calorie target. A whole number. |
-| `setup` | How the lift is set up: seat, pins, grip. Saved on the exercise only when the lifter has no setup note there. Leave it out unless you were told it. |
 
 ### Sets one by one
 

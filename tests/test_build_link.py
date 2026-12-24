@@ -7,6 +7,7 @@ which run PlanDocument.validated(): when those tests change, change these to mat
 """
 import base64
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -326,65 +327,63 @@ class TheSkillsDocs(unittest.TestCase):
             plan = {"loadpath": 1, "unit": "kg", "workouts": [{"name": "A", "lifts": [json.loads(snippet)]}]}
             self.assertEqual(build_link.check(plan)[0], [], snippet)
 
-    def run_code(self, first_line, **scope):
-        """The SKILL.md code block starting with `first_line`, run from the skill's folder."""
-        blocks = re.findall(r"```python\n(.*?)```", self.read("SKILL.md"), re.S)
-        code = next(b for b in blocks if b.startswith(first_line + "\n"))
-        out, back = io.StringIO(), os.getcwd()
-        os.chdir(SKILL)
-        try:
-            with contextlib.redirect_stdout(out):
-                exec(code, scope)
-        finally:
-            os.chdir(back)
-        return scope, out.getvalue()
-
-    def build(self, plan):
-        return self.run_code("import base64, json", plan=plan)
-
-    def read_link(self, link):
-        return self.run_code("import base64, json, zlib", link=link)[0]["plan"]
-
     def test_the_skills_link_code_opens_the_plan(self):
+        code = re.search(r"```python\n(.*?)```", self.read("SKILL.md"), re.S).group(1)
         plan = json.loads(Link.PLAN)
-        scope, _ = self.build(plan)
+        scope = {"plan": plan}
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(code, scope)
         # `j`, the plan uncompressed: Claude miscopies a compressed link into its reply.
         start = "https://getloadpath.com/import#j="
         self.assertTrue(scope["link"].startswith(start))
         payload = scope["link"][len(start):]
         self.assertEqual(json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))), plan)
 
-    def test_the_skills_link_code_names_lifts_loadpath_wont_match(self):
-        def printed(*lifts):
-            out = self.build({"loadpath": 1, "workouts": [{"name": "A", "lifts": list(lifts)}]})[1]
-            return [line for line in out.splitlines() if line.startswith("CHECK:")]
-        self.assertEqual(printed({"lift": "Bench Press", "sets": 3, "reps": 5},
-                                 {"lift": "Plank", "setList": [{"seconds": 30}, {"seconds": 45}]},
-                                 {"lift": "Run", "km": 5},
-                                 {"lift": "Back Squat", "rule": "stages", "stages": "t1"}), [])
-        self.assertIn("Reverse Fly", printed({"lift": "Reverse Fly", "sets": 3, "reps": 12})[0])
-        self.assertIn("listed as seconds", printed({"lift": "Plank", "sets": 3, "reps": 12})[0])
-
-    def test_the_skills_code_reads_a_link_the_app_shares(self):
-        plan = json.loads(Link.PLAN)
-        shared = run(Link.PLAN).stdout.strip()  # `z`, compressed, as Share as Link writes it
-        self.assertIn("#z=", shared)
-        self.assertEqual(self.read_link(shared), plan)
-        self.assertEqual(self.read_link(shared.replace("#", "/?") + "&utm=x"), plan)
-        self.assertEqual(self.read_link(shared.replace("https://getloadpath.com", "loadpath:/")), plan)
-        self.assertEqual(self.read_link(self.build(plan)[0]["link"]), plan)
-
     def test_each_skills_reference_files_and_description(self):
         skills = os.path.dirname(SKILL)
         for skill in os.listdir(skills):
             with open(os.path.join(skills, skill, "SKILL.md"), encoding="utf-8") as f:
                 text = f.read()
+            folder = os.path.join(skills, skill, "reference")
             named = set(re.findall(r"`reference/([\w-]+\.md)`", text))
-            self.assertEqual(named, set(os.listdir(os.path.join(skills, skill, "reference"))), skill)
+            self.assertEqual(named, set(os.listdir(folder) if os.path.isdir(folder) else []), skill)
             self.assertIn(f"\nname: {skill}\n", text)
             description = re.search(r"^description: (.*)$", text, re.M).group(1)
             self.assertLessEqual(len(description), 1024)
             self.assertNotIn(": ", description)  # it is unquoted YAML
+
+
+class TheDirectorysWordCheck(unittest.TestCase):
+    """Claude's directory won't take an update by itself when it changes a file holding code,
+    web addresses or command-like words (lifts.md has "Curl"). It refused 1.4.0 for that. So
+    those files stay as they were in 1.1.1, and everything else stays free of such text."""
+
+    # To change one of these, expect to appeal the refusal, then update its hash.
+    AS_IN_1_1_1 = {
+        "SKILL.md":
+            "989bbb9d73adf4e1d90db5bcb71885228ee8586cadd9ef48a5be7674067dede4",
+        "reference/format.md":
+            "485d467b6e7a471c6f783a995e1f6590508f03ad052f6b994587528c8c8be6ff",
+        "reference/lifts.md":
+            "375697c937e9afbbb62f7b2d1a626bd1e606941116b0a2cd5ef0a373de3761f8",
+    }
+
+    def test_the_files_with_code_and_links_are_unchanged(self):
+        for name, expected in self.AS_IN_1_1_1.items():
+            with open(os.path.join(SKILL, name), "rb") as f:
+                self.assertEqual(hashlib.sha256(f.read()).hexdigest(), expected, name)
+
+    def test_the_other_files_hold_nothing_it_flags(self):
+        flagged = re.compile(r"```|~~~|https?:|www\.|\.com\b|\]\(|\$[A-Z{(]|&#|"
+                             r"\b(curl|wget|npm|pip|npx|install|download|bash|sudo)\b", re.I)
+        skills = os.path.dirname(SKILL)
+        for folder, _, names in os.walk(skills):
+            for name in names:
+                path = os.path.join(folder, name)
+                if os.path.relpath(path, SKILL) in self.AS_IN_1_1_1:
+                    continue
+                with open(path, encoding="utf-8") as f:
+                    self.assertEqual([m.group() for m in flagged.finditer(f.read())], [], path)
 
 
 class TheChatGPTPlugin(unittest.TestCase):
@@ -410,9 +409,6 @@ class TheChatGPTPlugin(unittest.TestCase):
                 expected = make_chatgpt.for_chatgpt(expected)
             self.assertEqual(read(target, name), expected, f"{name}: run tools/make_chatgpt.py")
         self.assertIn("ct=chatgpt", read(target, plans))
-        shared = os.path.join("reference", "programming.md")
-        self.assertEqual(read(source, os.path.join("roast-my-program", shared)),
-                         read(source, os.path.join("loadpath-plans", shared)), "run tools/make_chatgpt.py")
 
     def test_its_manifest_fits_the_portal(self):
         with open(os.path.join(CHATGPT, "plugin.json"), encoding="utf-8") as f:
