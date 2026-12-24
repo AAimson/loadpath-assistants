@@ -1,7 +1,7 @@
 {
   "name": "loadpath",
-  "version": "1.2.0",
-  "description": "Build or change a strength training plan and open it in Loadpath, the iPhone strength training app, or ask how your training is going.",
+  "version": "1.3.0",
+  "description": "Build a strength training plan, or bring the one you have, and open it in Loadpath, the iPhone strength training app. Or ask how your training is going.",
   "author": { "name": "Loadpath" },
   "homepage": "https://getloadpath.com",
   "repository": "https://github.com/AAimson/loadpath-assistants",

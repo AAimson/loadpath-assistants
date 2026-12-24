@@ -8,6 +8,9 @@ sets and reps, and progression Loadpath runs for you: adding weight when every r
 rep ranges, 5/3/1 training maxes and GZCLP tiers. Weights come from your own history in the
 app, so the plan works for any lifter.
 
+Already have a program? Send a screenshot, the text, a spreadsheet, or a Strong or Hevy export,
+and get it as a Loadpath link. Ask for a roast to hear what's wrong with it first.
+
 You can also share a plan's link from Loadpath and ask for a change, or share your training
 log or CSV and ask how it's going.
 

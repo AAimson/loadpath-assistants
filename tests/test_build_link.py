@@ -374,6 +374,10 @@ class TheSkillsDocs(unittest.TestCase):
         self.assertEqual(self.read_link(shared.replace("https://getloadpath.com", "loadpath:/")), plan)
         self.assertEqual(self.read_link(self.build(plan)[0]["link"]), plan)
 
+    def test_every_reference_file_is_there_and_used(self):
+        named = set(re.findall(r"`reference/([\w-]+\.md)`", self.read("SKILL.md")))
+        self.assertEqual(named, set(os.listdir(os.path.join(SKILL, "reference"))))
+
     def test_the_description_fits_a_skill(self):
         description = re.search(r"^description: (.*)$", self.read("SKILL.md"), re.M).group(1)
         self.assertLessEqual(len(description), 1024)
