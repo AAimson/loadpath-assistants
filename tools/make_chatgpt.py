@@ -3,8 +3,7 @@
 
     python3 tools/make_chatgpt.py
 
-First copies loadpath-plans' programming.md into roast-my-program, since a skill can't count
-on reading another's files. Then writes chatgpt/skills/ from plugin/skills/, changing only
+Writes chatgpt/skills/ from plugin/skills/, changing only
 what differs for ChatGPT: loadpath-plans' App Store link carries a campaign (ct=chatgpt), which the
 Claude skill leaves out for its directory. Edit the skill in plugin/ and run this
 (sync_from_app.py runs it too); never edit chatgpt/skills/ by hand.
@@ -16,7 +15,6 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "plugin", "skills")
 TARGET = os.path.join(ROOT, "chatgpt", "skills")
-PROGRAMMING = os.path.join("reference", "programming.md")
 
 CHANGES = [
     ("https://apps.apple.com/app/id6764851498",
@@ -33,8 +31,6 @@ def for_chatgpt(text):
 
 
 def main():
-    shutil.copyfile(os.path.join(SOURCE, "loadpath-plans", PROGRAMMING),
-                    os.path.join(SOURCE, "roast-my-program", PROGRAMMING))
     shutil.rmtree(TARGET, ignore_errors=True)
     shutil.copytree(SOURCE, TARGET)
     path = os.path.join(TARGET, "loadpath-plans", "SKILL.md")

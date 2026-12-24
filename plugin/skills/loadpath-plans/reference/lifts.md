@@ -114,8 +114,6 @@ seconds (`sets` + `seconds`) or minutes / km (`minutes`, `km`).
 | Bear Crawl | seconds | Bodyweight |  |
 | Burpee | minutes / km | Bodyweight | Burpees |
 | Burpee Box Jump Over | minutes / km | Box |  |
-| Clean Pull | sets × reps | Barbell |  |
-| Clean and Jerk | sets × reps | Barbell |  |
 | Devil Press | minutes / km | Dumbbell | Devils Press |
 | Dumbbell Snatch (Alternating) | minutes / km | Dumbbell |  |
 | Dumbbell Thruster | sets × reps | Dumbbell |  |
@@ -129,8 +127,6 @@ seconds (`sets` + `seconds`) or minutes / km (`minutes`, `km`).
 | Power Clean | sets × reps | Barbell |  |
 | Power Snatch | sets × reps | Barbell |  |
 | Sandbag Clean | sets × reps | Sandbag |  |
-| Snatch | sets × reps | Barbell |  |
-| Snatch Pull | sets × reps | Barbell |  |
 | Squat Clean | sets × reps | Barbell |  |
 | Thruster | sets × reps | Barbell |  |
 | Turkish Get-Up | sets × reps | Kettlebell | TGU, Get Up |
